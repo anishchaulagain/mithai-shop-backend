@@ -37,22 +37,20 @@ const adminSchema = new Schema<IAdmin>({
 });
 
 // Hash password before saving
-adminSchema.pre('save', function(next) {
+adminSchema.pre('save', async function(next: any) {
   const admin = this;
   
   if (!admin.isModified('password')) {
     return next();
   }
   
-  bcrypt.genSalt(10, (err, salt: any) => {
-    if (err) return next(err);
-    
-    bcrypt.hash(admin.password, salt, (err, hash) => {
-      if (err) return next(err);
-      admin.password = hash;
-      next();
-    });
-  });
+  try {
+    const salt = await bcrypt.genSalt(10);
+    admin.password = await bcrypt.hash(admin.password, salt);
+    next();
+  } catch (err: any) {
+    next(err);
+  }
 });
 
 // Compare password method
